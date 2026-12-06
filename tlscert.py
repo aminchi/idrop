@@ -322,7 +322,7 @@ def ensure(folder, computer_name):
 
 def _write(path, text, private=False):
     tmp = path + ".tmp"
-    with open(tmp, "w") as f:
+    with open(tmp, "w", newline="\n") as f:   # same bytes on every system (no \r\n on Windows)
         f.write(text)
     if private:
         os.chmod(tmp, 0o600)
