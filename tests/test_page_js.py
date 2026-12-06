@@ -30,7 +30,8 @@ class PageScriptTest(unittest.TestCase):
         self.addCleanup(lambda: (srv.shutdown(), srv.server_close()))
         for ua in ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1",
                    "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36"):
-            r = subprocess.run([BROWSER, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp}/b",
+            # --no-sandbox: some CI machines (Ubuntu 24.04) block Chrome's sandbox; this only loads our own local page
+            r = subprocess.run([BROWSER, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", f"--user-data-dir={tmp}/b",
                                 "--enable-logging=stderr", "--v=0", "--virtual-time-budget=3000", f"--user-agent={ua}",
                                 "--dump-dom", f"http://127.0.0.1:{port}/wxyz"], capture_output=True, text=True, timeout=60)
             self.assertNotIn("Uncaught", r.stderr, r.stderr[-800:])

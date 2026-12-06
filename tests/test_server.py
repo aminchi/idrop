@@ -142,7 +142,13 @@ class ServerTest(unittest.TestCase):
         s = socket.create_connection(("127.0.0.1", self.port))
         s.sendall(b"POST /upload?k=" + TOKEN.encode() + b" HTTP/1.1\r\nHost: x\r\nX-Filename: "
                   + "Café.jpg".encode() + b"\r\nContent-Length: 1\r\n\r\nx")
-        reply = s.recv(1000).decode()
+        reply = b""
+        while True:                      # the reply may arrive in several packets; the server closes when done
+            chunk = s.recv(4096)
+            if not chunk:
+                break
+            reply += chunk
+        reply = reply.decode()
         s.close()
         self.assertIn("Caf\\u00e9.jpg", reply)
 

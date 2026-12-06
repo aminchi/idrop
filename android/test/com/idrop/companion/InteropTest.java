@@ -21,8 +21,18 @@ import java.util.Map;
  *   send  <ip> <port> <peerName> <file>...
  */
 public class InteropTest {
+    // always UTF-8, so names like "Café" survive on Windows (where Java otherwise prints in the old code page)
+    static final java.io.PrintStream OUT;
+    static {
+        try {
+            OUT = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     static void say(String s) {
-        synchronized (System.out) { System.out.println(s); System.out.flush(); }
+        synchronized (OUT) { OUT.println(s); OUT.flush(); }
     }
 
     public static void main(String[] a) throws Exception {
