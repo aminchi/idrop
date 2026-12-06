@@ -38,6 +38,7 @@ class PageScriptTest(unittest.TestCase):
             self.assertIn('id="nbcard"', r.stdout)
             self.assertNotIn('id="nbcard" hidden', r.stdout)    # the script reached the end and showed the Nearby card
             self.assertIn('id="snd"', r.stdout)
+            self.assertIn('id="gosecure" hidden', r.stdout)   # plain http server: no "open secure version" link
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import re
 import secrets
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -247,12 +248,34 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)
 details{margin-top:12px;font-size:15px}summary{color:var(--acc);font-weight:600;cursor:pointer;padding:4px 0}
 .urlbox{display:flex;gap:8px;margin:6px 0}.urlbox input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace;padding:8px;
  border-radius:8px;border:1px solid #8884;background:transparent;color:inherit}.urlbox button{width:auto;margin:0;padding:8px 14px;font-size:14px}.apphint{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.4}
-</style></head><body data-name="__NAME__"><div id="drop" hidden>Drop to send to __NAME__<small>Files are saved there right away</small></div><main>
+#certcard summary{list-style:none;cursor:pointer;color:var(--acc);font-weight:600;font-size:15px}
+#certcard summary::-webkit-details-marker{display:none}#certcard ol{padding-left:22px;margin:6px 0;font-size:14px;line-height:1.5}
+#certcard h3{font-size:15px;margin:12px 0 0}#certcard .btn{display:inline-block;margin:10px 0 4px}
+#gosecure{display:block;text-decoration:none;color:var(--fg);font-size:15px}#gosecure b{color:var(--acc)}#gosecure[hidden]{display:none}
+</style></head><body data-name="__NAME__" data-secure="__SECURE__"><div id="drop" hidden>Drop to send to __NAME__<small>Files are saved there right away</small></div><main>
 <div id="toast" hidden role="status" aria-live="polite"><span></span><button aria-label="Dismiss">&times;</button></div>
 <div class="top"><div><h1>iDrop</h1><p class="sub">Connected to <b>__NAME__</b></p></div>
 <div class="tbtns"><button id="snd" type="button" aria-label="Sounds on or off"></button>
 <button id="theme" type="button" aria-label="Switch light or dark mode"></button></div></div>
 <div id="conn" hidden></div>
+<a class="card" id="gosecure" hidden>🔒 <b>Open the secure (https) version of this page</b></a>
+<details class="card" id="certcard" hidden><summary>🔒 Seeing a “not private” warning? Remove it for good</summary>
+<div class="meta" style="font-size:14px;margin-top:8px">The connection is encrypted. Browsers warn only because __NAME__ made its own
+certificate instead of buying one. Install it once on this device and the warning goes away.
+It only works for home-network addresses, never for real websites.</div>
+<a class="btn" href="/idrop-certificate.crt" download>Download certificate</a>
+<div id="cert-ios"><h3>iPhone / iPad</h3><ol><li>Tap <b>Download certificate</b>, then <b>Allow</b>.</li>
+<li>Open <b>Settings</b> → <b>Profile Downloaded</b> → <b>Install</b>.</li>
+<li><b>Settings → General → About → Certificate Trust Settings</b> → turn on <b>iDrop on __NAME__</b>.</li></ol></div>
+<div id="cert-android"><h3>Android</h3><ol><li>Tap <b>Download certificate</b>.</li>
+<li><b>Settings → Security → More security settings → Encryption &amp; credentials → Install a certificate → CA certificate</b>
+(names vary a little by phone; search Settings for “CA certificate”).</li><li>Pick <b>iDrop-certificate.crt</b> from Downloads.</li></ol></div>
+<div id="cert-win"><h3>Windows</h3><ol><li>Download, then double-click <b>iDrop-certificate.crt</b> → <b>Install Certificate</b>.</li>
+<li>Choose <b>Current User</b> → <b>Place all certificates in the following store</b> → <b>Trusted Root Certification Authorities</b> → Finish.</li>
+<li>Restart the browser.</li></ol></div>
+<div id="cert-mac"><h3>Mac</h3><ol><li>Download, then double-click <b>iDrop-certificate.crt</b> (it opens in Keychain Access).</li>
+<li>Double-click <b>iDrop on __NAME__</b> → <b>Trust</b> → <b>When using this certificate: Always Trust</b>.</li></ol></div>
+</details>
 <details class="card" id="qrcard"><summary>📷 Show QR code &amp; link to connect another device</summary>
 <div class="qrbox"><div class="qrimg">__QR__</div><div class="pageurl" id="pageurl">__URL__</div>
 <button id="copyurl" type="button">Copy link</button>
@@ -422,6 +445,14 @@ async function refresh(){let r;try{r=await fetch('/api/shared?k='+encodeURICompo
  if(navigator.standalone===true){document.getElementById('iosadd').hidden=true;document.getElementById('iosshortcut').open=false}
  const u=document.getElementById('upurl');u.value=location.origin+'/upload?k='+K;
  document.getElementById('upcopy').onclick=e=>copyText(u.value,e.target);u.onfocus=()=>u.select()})();
+// ---- https: offer the secure page, and the certificate guide (with this device's steps first) ----
+(()=>{const ua=navigator.userAgent,sec=document.body.dataset.secure,inApp=/iDropApp/.test(ua);
+ if(location.protocol==='http:'&&sec&&!inApp){const a=document.getElementById('gosecure');a.href=sec;a.hidden=false}
+ if(location.protocol!=='https:'||inApp)return;
+ const c=document.getElementById('certcard');c.hidden=false;
+ const os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android'
+  :/Windows/.test(ua)?'win':/Macintosh/.test(ua)?'mac':'';
+ if(os){const mine=document.getElementById('cert-'+os);mine.parentNode.insertBefore(mine,c.querySelector('[id^=cert-]'))}})();
 // ---- QR code & link card: open on computers, one tap away on phones ----
 (()=>{const q=document.getElementById('qrcard');const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
  ||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -561,7 +592,8 @@ def render_page(handler=None, url=None):
         apk = ""  # no APK next to idrop.py: the page hides the app card
     return (PAGE.replace("__NAME__", html.escape(handler.name or socket.gethostname(), quote=True)).replace("__APK__", apk)
             .replace("__K__", urllib.parse.quote(handler.token))
-            .replace("__QR__", qr_svg(url, url)).replace("__URL__", html.escape(url)))
+            .replace("__QR__", qr_svg(url, url)).replace("__URL__", html.escape(url))
+            .replace("__SECURE__", html.escape(url) if url.startswith("https://") else ""))
 
 
 class Server(ThreadingHTTPServer):
@@ -569,6 +601,40 @@ class Server(ThreadingHTTPServer):
     # On Windows SO_REUSEADDR would let a second iDrop silently share the port; elsewhere it only
     # allows a quick restart after closing.
     allow_reuse_address = not WINDOWS
+    ssl_ctx = None   # once HTTPS is ready, the same port answers both https:// and http://
+
+    def finish_request(self, request, client_address):
+        wrapped = None
+        ctx = self.ssl_ctx
+        if ctx is not None:
+            try:
+                request.settimeout(10)
+                if request.recv(1, socket.MSG_PEEK) == b"\x16":   # a TLS handshake: this visitor uses https
+                    request = wrapped = ctx.wrap_socket(request, server_side=True)
+                request.settimeout(None)
+            except (OSError, ssl.SSLError):
+                if wrapped is not None:
+                    wrapped.close()
+                return                                           # e.g. a browser that refused the certificate
+        try:
+            self.RequestHandlerClass(request, client_address, self)
+        finally:
+            if wrapped is not None:
+                wrapped.close()
+
+
+def enable_https(server, computer_name=None):
+    """Create/renew this computer's certificates and switch `server` to answer https as well as http.
+    Returns the authority's certificate path, or None if HTTPS couldn't be set up (http keeps working)."""
+    import tlscert
+    try:
+        crt, key, ca = tlscert.ensure(os.path.join(config_dir(), "tls"), computer_name or socket.gethostname())
+        server.ssl_ctx = tlscert.server_context(crt, key)
+        Handler.ca_path = ca
+        return ca
+    except (OSError, ValueError, ssl.SSLError) as e:
+        print(f"  (HTTPS not available: {e})")
+        return None
 
 
 def lan_ip():
@@ -767,6 +833,7 @@ class Handler(BaseHTTPRequestHandler):
     name = socket.gethostname()   # shown to phones: "Send to <name>"
     nearby_policy = "decline"     # what to do when a nearby device asks to send: "prompt" (GUI), "accept", "decline"
     device_id = ""                # this computer's Nearby id
+    ca_path = None                # this computer's iDrop certificate authority (for the page's install guide)
     beacon = None                 # the running nearby.Beacon, if Nearby is on
     on_event = None  # optional callback(dict) used by the GUI - see emit()
     timeout = 60     # seconds without data before a stalled transfer is called failed
@@ -835,6 +902,19 @@ class Handler(BaseHTTPRequestHandler):
         if end == size - 1:  # the piece that reaches the end of the file completes the download
             _tx_ok(sid, self.client_address[0])
 
+    def _send_ca(self):
+        try:
+            with open(self.ca_path, "rb") as f:
+                data = f.read()
+        except (OSError, TypeError):
+            return self._send(404, "HTTPS isn't set up on this computer.")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-x509-ca-cert")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Disposition", 'attachment; filename="iDrop-certificate.crt"')
+        self.end_headers()
+        self.wfile.write(data)
+
     def _send_icon(self, name):
         try:
             with open(os.path.join(ICON_DIR, name), "rb") as f:
@@ -899,6 +979,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path
         if path in ICONS or path.startswith("/apple-touch-icon"):
             return self._send_icon(ICONS.get(path, "apple-touch-icon.png"))  # just the logo; no code needed
+        if path == "/idrop-certificate.crt":   # public by nature: lets people trust this computer's https
+            return self._send_ca()
         if self._blocked():
             return
         if path.startswith("/ask/"):
@@ -962,7 +1044,8 @@ class Handler(BaseHTTPRequestHandler):
         name = host.rsplit(":", 1)[0].strip("[]") if host.count(":") <= 1 or host.startswith("[") else host
         if not re.fullmatch(r"[A-Za-z0-9.\-\[\]:]{1,100}", host) or name in ("127.0.0.1", "localhost", "::1", ""):
             host = f"{lan_ip()}:{self.server.server_address[1]}"
-        return f"http://{host}/{urllib.parse.quote(self.token)}"
+        scheme = "https" if getattr(self.server, "ssl_ctx", None) is not None else "http"
+        return f"{scheme}://{host}/{urllib.parse.quote(self.token)}"
 
     def _query(self, key):
         return (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get(key) or [""])[0]
@@ -1249,8 +1332,9 @@ def main():
         Handler.name = a.name.strip()
 
     ip = lan_ip()
-    url = f"http://{ip}:{a.port}/?k={Handler.token}"
     srv = Server(("0.0.0.0", a.port), Handler)
+    scheme = "https" if enable_https(srv) else "http"
+    url = f"{scheme}://{ip}:{a.port}/{Handler.token}"
     if a.nearby:
         Handler.nearby_policy = "accept"
         Handler.device_id = secrets.token_hex(8)

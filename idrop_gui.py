@@ -283,14 +283,16 @@ class App:
         self.theme_btn.config(text="☀  Light" if dark else "☾  Dark")
 
     # ---------- helpers ----------
-    def base(self):
-        return f"http://{idrop.lan_ip()}:{self.conf['port']}"
+    def base(self, scheme=None):
+        if scheme is None:
+            scheme = "https" if self.srv is not None and self.srv.ssl_ctx is not None else "http"
+        return f"{scheme}://{idrop.lan_ip()}:{self.conf['port']}"
 
     def page_url(self):
         return f"{self.base()}/{self.conf['token']}"
 
     def upload_url(self):
-        return f"{self.base()}/upload?k={self.conf['token']}"
+        return f"{self.base('http')}/upload?k={self.conf['token']}"   # iOS Shortcuts and curl: plain http is simplest
 
     def draw_qr(self, data):
         self.qr.delete("all")
@@ -382,6 +384,10 @@ class App:
             except OSError:
                 self.beacon = None   # e.g. the network blocks broadcasts: links still work
         idrop.Handler.beacon = self.beacon
+        if self.srv is not None:   # https: certificates are made (first run, ~1 s) or checked in the background
+            srv = self.srv
+            threading.Thread(target=lambda: self.events.put({"type": "tls", "ok": bool(idrop.enable_https(srv)),
+                                                             "srv": srv}), daemon=True).start()
         self.show_peers([])
         self.draw_qr(self.page_url())
         self.link.set(self.page_url())
@@ -407,6 +413,11 @@ class App:
         t = ev["type"]
         if ev.get("relay"):
             return   # files passing through for an iPhone page: not this computer's own
+        if t == "tls":
+            if ev["ok"] and ev["srv"] is self.srv:   # now the QR code and link use https
+                self.draw_qr(self.page_url())
+                self.link.set(self.page_url())
+            return
         if t == "peers":
             return self.show_peers(ev["devices"])
         if t == "ask":

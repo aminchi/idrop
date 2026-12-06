@@ -28,13 +28,14 @@ AirDrop only works between Apple devices. iDrop works between **Windows, Mac and
 4. [Connect a phone](#connect-a-phone)
 5. [Sending and receiving](#sending-and-receiving)
 6. [Nearby: AirDrop-style sharing between all devices](#nearby-airdrop-style-sharing-between-all-devices)
-7. [The Android app](#the-android-app)
-8. [iPhone and iPad](#iphone-and-ipad)
-9. [Settings](#settings)
-10. [Privacy and security](#privacy-and-security)
-11. [Troubleshooting](#troubleshooting)
-12. [Questions and answers](#questions-and-answers)
-13. [For developers](#for-developers)
+7. [The "not private" warning](#the-not-private-warning)
+8. [The Android app](#the-android-app)
+9. [iPhone and iPad](#iphone-and-ipad)
+10. [Settings](#settings)
+11. [Privacy and security](#privacy-and-security)
+12. [Troubleshooting](#troubleshooting)
+13. [Questions and answers](#questions-and-answers)
+14. [For developers](#for-developers)
 
 ---
 
@@ -49,7 +50,7 @@ AirDrop only works between Apple devices. iDrop works between **Windows, Mac and
 - ✅ **Always know what happened.** Live progress, then a clear ✓ or ✗ with the reason, and **Retry** for anything that failed.
 - 🔔 **Gentle sounds and notifications** when something arrives, is sent, or fails. You can switch them off.
 - 🌗 **Light and dark mode**, both in the computer app and on the phone.
-- 🔒 **Nothing arrives without your OK.** Pages need a link code, and Nearby always asks before receiving.
+- 🔒 **Encrypted and private.** The page opens over **https** with iDrop's own certificate. Pages need a link code, and Nearby always asks before receiving.
 
 ## Download
 
@@ -101,7 +102,8 @@ Or run it directly with `python3 idrop_gui.py`.
 
 1. Make sure the phone is on the **same Wi‑Fi** as the computer, not mobile data and not a guest network.
 2. **Scan the QR code** in the iDrop window with the phone's camera, and open the link.
-   - **No camera?** Type the short link shown under the QR code into the browser, e.g. `http://192.168.1.50:8765/abcd`.
+   - **No camera?** Type the short link shown under the QR code into the browser, e.g. `https://192.168.1.50:8765/abcd`.
+   - **The first time, the browser warns that the connection "is not private".** That's expected. The connection *is* encrypted, but with iDrop's own certificate rather than a bought one. Tap **Show details → visit this website** (iPhone) or **Advanced → Proceed** (Android/Chrome) to continue. To remove the warning for good, see [The "not private" warning](#the-not-private-warning).
    - **Already on the page on one device?** It shows the same QR code and link for the next device.
 3. That's it. Bookmark the page, or add it to your Home Screen, to come back with one tap.
 
@@ -194,6 +196,23 @@ Apple only allows AirDrop-style networking in App Store apps, so iPhones use iDr
 | **Port** (advanced) | Computer | Default 8765 |
 | **☀ / ☾** | Computer and page | Light or dark mode |
 
+## The "not private" warning
+
+iDrop's page opens over **https**, so everything between your phone and the computer is encrypted. Browsers only fully trust certificates bought for internet domain names, and a home-network address can't have one. So each computer makes **its own** certificate, and the first visit shows a warning.
+
+**Install the certificate once per device** and the warning is gone for good. The page has a guide, **"🔒 Seeing a 'not private' warning?"**, with a **Download certificate** button and the steps for your device:
+
+| Device | Steps |
+|---|---|
+| **iPhone / iPad** | Download → **Allow** → Settings → **Profile Downloaded** → **Install** → Settings → General → About → **Certificate Trust Settings** → turn on **iDrop on *computer*** |
+| **Android** | Download → Settings → Security → Encryption & credentials → **Install a certificate → CA certificate** → pick `iDrop-certificate.crt` |
+| **Windows** | Double-click `iDrop-certificate.crt` → **Install Certificate** → Current User → **Trusted Root Certification Authorities** |
+| **Mac** | Double-click `iDrop-certificate.crt` → in Keychain Access, open **iDrop on *computer*** → Trust → **Always Trust** |
+
+**Is installing it safe?** Yes. Each iDrop computer's certificate is **technically restricted to home-network addresses**, such as `192.168.x.x`, `10.x.x.x` and `*.local`. Even if someone stole it, it could never be used to impersonate a real website like your bank. The private part never leaves the computer.
+
+**Plain http still works** on the same address for older links and the Android app (which talks to the computer directly), and the http page offers a one-tap switch to https.
+
 ## Privacy and security
 
 iDrop is designed for **home and other trusted Wi‑Fi networks**.
@@ -207,7 +226,7 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
   - names are cleaned so files can't escape the save folder;
   - existing files are never overwritten (`photo (1).jpg`);
   - files passed on for an iPhone are kept in a temporary folder for 2 hours, visible only to that iPhone.
-- **Not encrypted.** Traffic on your Wi‑Fi isn't encrypted, so someone already on the same network could in principle see files in transit. Avoid public Wi‑Fi, and **don't port-forward iDrop to the internet**.
+- **Encrypted page.** The web page uses **https** with the computer's own certificate (see [above](#the-not-private-warning)). Device-to-device Nearby transfers and the Android app use plain http on your Wi‑Fi. Avoid public Wi‑Fi, and **don't port-forward iDrop to the internet**.
 
 ## Troubleshooting
 
@@ -230,12 +249,18 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
 **"Not running" in the computer window**
 - Another iDrop is already open, or something else uses port 8765. Close it, or change the port in *Settings → Advanced*.
 
+**"Your connection is not private" / "This Connection Is Not Private"**
+- Expected on the first visit. See [The "not private" warning](#the-not-private-warning) to continue or to remove it for good.
+- If it appears again after installing the certificate, the computer's Wi‑Fi address probably changed. iDrop renews its certificate automatically, so just reload.
+
 **No sound on the phone**
 - Phones only allow sound after you tap the page once. On iPhone, the ring/silent switch also mutes it. Check the 🔔 button.
 
 **Windows SmartScreen warning** — see [Download](#download).
 
 ## Questions and answers
+
+**Why does my browser say the connection is not private?** Because iDrop makes its own certificate; nobody can buy one for a home-network address. The connection is still encrypted. Install the certificate once to remove the warning ([how](#the-not-private-warning)).
 
 **Is it free?** Yes. It's open source under the MIT license.
 
@@ -261,11 +286,12 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
 ```
 idrop_gui.py     the computer app (Tk window)          idrop.py   web server, phone page, link-code API
 nearby.py        Nearby: discovery, ask/accept, send   qr.py      built-in QR code generator
+tlscert.py       iDrop's own HTTPS certificates (pure Python, name-constrained to home networks)
 android/         the Android app (plain Java, no Gradle)
-tests/           49 automated tests                    PROTOCOL.md   how devices talk to each other
+tests/           57 automated tests                    PROTOCOL.md   how devices talk to each other
 ```
 
-- **Requirements:** Python 3.8+ standard library only (plus Tk for the window). There are no third-party packages.
+- **Requirements:** Python 3.8+ standard library only (plus Tk for the window). There are no third-party packages, and even the HTTPS certificates are made in plain Python and checked against OpenSSL in the tests.
 - **Tests:** `python3 -m unittest discover -s tests -v`. GitHub runs them on Windows, macOS and Linux for every change (Python 3.8 and 3.12). Several tests run the Android app's networking code against the computer version. One loads the real page in headless Chrome.
 - **Windows .exe:** built by [GitHub Actions](.github/workflows/build.yml) with PyInstaller. Each build is started on Windows to check that it really runs, before it's kept.
 - **Android app:** `android/build.sh` builds `iDrop.apk` with the plain Android SDK tools (build-tools 36, platform 36, JDK 11+). The first build creates **your own** signing key (`android/idrop-release.keystore` + `keystore.properties`). Back them up and never publish them.

@@ -65,4 +65,4 @@ Web pages can't send UDP broadcasts or accept connections, so a computer can **s
 
 ## 5. Computers only: the web page
 
-Computers also serve the phone web page and a link-code API (`/<code>`, `/upload?k=<code>`, `/api/shared`, `/dl/<id>`), so browsers and iPhones can use iDrop without installing anything. Ten wrong codes in 10 minutes block that IP address for 10 minutes.
+Computers answer **https and http on the same port**: a TLS handshake gets https with the computer's own certificate (see `tlscert.py`), and anything else gets plain http. Nearby traffic between devices uses http. Computers also serve the phone web page and a link-code API (`/<code>`, `/upload?k=<code>`, `/api/shared`, `/dl/<id>`), so browsers and iPhones can use iDrop without installing anything. Ten wrong codes in 10 minutes block that IP address for 10 minutes.

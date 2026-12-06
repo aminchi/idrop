@@ -84,7 +84,9 @@ final class Conn {
         if (!code.matches("[A-Za-z0-9_-]{3,64}")) return null;
         if (host.contains(":")) host = "[" + host + "]";  // IPv6
         int port = u.getPort();
-        return new Conn(scheme + "://" + host + (port > 0 ? ":" + port : ""), code);
+        // iDrop computers answer http and https on the same port. The app uses http, so it doesn't need
+        // the computer's own certificate (a browser does; the page has a guide for that).
+        return new Conn("http://" + host + (port > 0 ? ":" + port : ""), code);
     }
 
     /** True for addresses on a home network - used so random shared web links aren't mistaken for iDrop. */
