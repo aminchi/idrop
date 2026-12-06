@@ -1,0 +1,278 @@
+# iDrop
+
+**Share photos, videos and files between phones and computers over your own Wi‑Fi, like AirDrop, but for everyone.**
+
+[![Test and build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
+
+AirDrop only works between Apple devices. iDrop works between **Windows, Mac and Linux computers, Android phones, iPhones and iPads** on the same Wi‑Fi:
+
+- No accounts or cloud.
+- Files go straight from one device to the other, at full Wi‑Fi speed and in their original quality.
+- The internet isn't used at all.
+
+| Device | What you use |
+|---|---|
+| 💻 **Windows** | `iDrop.exe`. Download, double-click, done. |
+| 💻 **Mac / Linux** | The iDrop app (needs Python 3, which most Macs and Linux systems have) |
+| 🤖 **Android** | The **iDrop app** (`iDrop.apk`), or just the web page |
+| 📱 **iPhone / iPad** | The **web page** in Safari. Add it to your Home Screen for an app icon. |
+| 🌐 **Anything with a browser** | The web page |
+
+---
+
+## Contents
+
+1. [What you can do](#what-you-can-do)
+2. [Download](#download)
+3. [Set up the computer](#set-up-the-computer)
+4. [Connect a phone](#connect-a-phone)
+5. [Sending and receiving](#sending-and-receiving)
+6. [Nearby: AirDrop-style sharing between all devices](#nearby-airdrop-style-sharing-between-all-devices)
+7. [The Android app](#the-android-app)
+8. [iPhone and iPad](#iphone-and-ipad)
+9. [Settings](#settings)
+10. [Privacy and security](#privacy-and-security)
+11. [Troubleshooting](#troubleshooting)
+12. [Questions and answers](#questions-and-answers)
+13. [For developers](#for-developers)
+
+---
+
+## What you can do
+
+- 📲 **Phone → computer.** Scan a QR code, pick photos or files, done. On a laptop, drag files onto the page.
+- 💻 **Computer → phone.** Send files, text or links. They appear on the phone with a **Download** or **Copy** button.
+- 📡 **Nearby, like AirDrop.**
+  - Phones and computers with iDrop find each other on the Wi‑Fi automatically. Tap a device, pick files, and the other device gets **Accept / Decline**.
+  - Works phone ↔ phone, phone ↔ computer and computer ↔ computer, including iPhones.
+- 👥 **Send to one device or several at once.** Tick several devices: each one is asked, and they all receive at the same time.
+- ✅ **Always know what happened.** Live progress, then a clear ✓ or ✗ with the reason, and **Retry** for anything that failed.
+- 🔔 **Gentle sounds and notifications** when something arrives, is sent, or fails. You can switch them off.
+- 🌗 **Light and dark mode**, both in the computer app and on the phone.
+- 🔒 **Nothing arrives without your OK.** Pages need a link code, and Nearby always asks before receiving.
+
+## Download
+
+Go to the [**latest release**](../../releases/latest):
+
+| File | For |
+|---|---|
+| **`iDrop.exe`** | Windows 10 / 11. A single file; no installing needed. |
+| **`iDrop.apk`** | Android 10 or newer: the iDrop app |
+| **Source code (zip)** | Mac and Linux (and Windows, if you prefer Python) |
+
+> **Windows "protected your PC" warning:** iDrop.exe isn't signed with a paid certificate, so SmartScreen may warn the first time. Click **More info → Run anyway**. The code is all here to read, and GitHub builds the .exe from it automatically (see [For developers](#for-developers)).
+
+## Set up the computer
+
+The computer is the "home base": it shows a QR code for phones, receives files, and helps iPhones join Nearby.
+
+### Windows
+
+1. Download **`iDrop.exe`** and put it somewhere handy, e.g. your Desktop or Documents.
+2. Double-click it.
+3. Windows asks whether iDrop may use the network. Tick **Private networks** and click **Allow**. Without this, phones can't connect.
+4. Optional: right-click `iDrop.exe` → **Pin to Start** or **Pin to taskbar**.
+
+To offer the Android app to people who visit your page, put **`iDrop.apk` in the same folder** as `iDrop.exe`.
+
+<details><summary>Prefer running from source on Windows?</summary>
+
+Install Python from [python.org](https://www.python.org/downloads/windows/), ticking **"Add python.exe to PATH"**. Then download the source zip, unzip it, and double-click **`install-windows.bat`**. It adds iDrop to the Start Menu and Desktop.
+</details>
+
+### macOS
+
+1. Install Python 3 from [python.org](https://www.python.org/downloads/macos/) (it includes everything iDrop needs), or with Homebrew: `brew install python python-tk`.
+2. Download the source zip and unzip it.
+3. Open **Terminal** in that folder and run `bash install-mac.sh`. This creates **iDrop.app** in your Applications folder, so it shows up in Launchpad and Spotlight.
+4. The first time, macOS may ask whether Python may accept incoming connections. Click **Allow**.
+
+### Linux
+
+```bash
+sudo apt install python3-tk      # Debian, Ubuntu, Mint, Kali   (Fedora: sudo dnf install python3-tkinter)
+./install.sh                     # adds iDrop to your application menu
+```
+
+Or run it directly with `python3 idrop_gui.py`.
+
+## Connect a phone
+
+1. Make sure the phone is on the **same Wi‑Fi** as the computer, not mobile data and not a guest network.
+2. **Scan the QR code** in the iDrop window with the phone's camera, and open the link.
+   - **No camera?** Type the short link shown under the QR code into the browser, e.g. `http://192.168.1.50:8765/abcd`.
+   - **Already on the page on one device?** It shows the same QR code and link for the next device.
+3. That's it. Bookmark the page, or add it to your Home Screen, to come back with one tap.
+
+## Sending and receiving
+
+### From a phone (or another computer's browser) to the computer
+- Tap **Choose photos & files**, pick as many as you like, and watch the progress bars.
+- On a laptop, you can also **drag files anywhere onto the page**. Folders need zipping first.
+- To send text or a link, paste it in the box and tap **Send text**.
+- When everything has arrived you'll see **"✓ All 3 files sent to Dad's laptop"** and hear a soft "pop". Anything that failed gets a **Retry** button.
+- Files land in **Downloads › iDrop** on the computer. Click **Open received files** in the iDrop window.
+
+### From the computer to phones
+- Click **Send files to phone…** or **Send text or a link…** in the iDrop window.
+- On the phone, the items appear under **From *computer name*** within a few seconds. Tap **Download** or **Copy**.
+- The **Activity** list on the computer shows "Waiting for phone" → "Sending 60%" → **✓ Sent**.
+
+### The computer window at a glance
+
+| Part | What it does |
+|---|---|
+| **Status line** | Green **Ready**, or the latest result (✓ green, ✗ red with a beep) |
+| **QR code + link** | For connecting phones and laptops. **Copy link** copies it. |
+| **Nearby (N)** | Every iDrop device found on the Wi‑Fi. See [Nearby](#nearby-airdrop-style-sharing-between-all-devices). |
+| **Activity** | Every transfer, with live progress. Double-click a received file to open it; right-click for **Show in folder** or **Stop sending**. |
+| **☀ Light / ☾ Dark** | Switches the theme (remembered) |
+| **Settings** | Your name, save folder, sounds, Nearby visibility, new link, port |
+
+## Nearby: AirDrop-style sharing between all devices
+
+Every iDrop computer, every Android phone with the iDrop app, and every iPhone with the iDrop page's Nearby switched on finds the others on the same Wi‑Fi **automatically**. No links or codes are needed.
+
+**Sending:**
+1. Under **Nearby**, either:
+   - press a device's **Send** to send to **just that one**, or
+   - **tick several devices** (or **Select all**) and press **Send to N selected** to send to **all of them at once**.
+2. Pick your files.
+3. Each device shows **"Sam's Pixel wants to send you 3 files (12 MB) — Accept / Decline"**. Unanswered requests close themselves after 60 seconds.
+4. You see each device's progress and result: **✓ Sent to all 3 devices**, or which one didn't get it, with **Try again**.
+
+**Receiving:**
+- Requests pop up with the sender's name, the file names and sizes, and a chime.
+- After **Accept**, files arrive with live progress:
+  - **Computer:** your iDrop folder
+  - **Android:** Downloads › iDrop
+  - **iPhone:** at the top of the page, with a **Download** button
+
+**Good to know:**
+- Phones are visible only while iDrop is **open on screen**, the same rule as AirDrop. Computers are visible while the iDrop window is open.
+- Your name on Nearby is set in **Settings** (computer), by tapping your name (Android app), or in the Nearby card (web page).
+- Don't want to be found? Turn off **Visible to nearby devices**.
+
+## The Android app
+
+**Install:**
+1. Open your iDrop page on the phone and tap **Download** in the **Android app** card, or download `iDrop.apk` from the [release](../../releases/latest).
+2. Open the file and allow installing from your browser when Android asks.
+3. Play Protect may say it doesn't recognise the app (true for any app not from the Play Store): tap **More details → Install anyway**.
+
+**What's in it:**
+- **Nearby:** every iDrop device around you. Tick one or more, or tap a device's **Send**.
+- **Share menu:** in Photos, Files or any app, tap **Share → Send with iDrop**, then choose one or more devices.
+- **Activity:** everything sent and received, with ✓ / ✗.
+- **Computer page:** optionally connect with a computer's link to use its page (for files it shares there).
+- **Your name, visibility and sounds:** tap the line under the iDrop title.
+
+Received files go to **Downloads › iDrop**. Updates install over the old version.
+
+## iPhone and iPad
+
+Apple only allows AirDrop-style networking in App Store apps, so iPhones use iDrop's web page, with the computer's help.
+
+1. **Open the page** in Safari (scan the QR code).
+2. **Make it an app (optional):** tap **Share → Add to Home Screen**. iDrop gets its own icon and opens full-screen.
+3. **Join Nearby:** in the **Nearby** card, type a name (e.g. *Sam's iPhone*) and tap **Turn on Nearby**.
+   - Your iPhone now shows up on every nearby device. You can **tick devices** (including the computer) and send to one or many.
+   - When someone sends to you, an **Accept / Decline** popup appears. Accepted files show at the top of the page with **Download**; on iPhone they go to **Files › Downloads**.
+   - This works through any iDrop computer on the same Wi‑Fi. Keep the page open, because iOS pauses pages in the background.
+4. **Optional "Send with iDrop" in the Share menu:** the **iPhone app** card on the page walks you through a 5-step Shortcut.
+
+## Settings
+
+| Setting | Where | What it does |
+|---|---|---|
+| **Name others see** | Computer: Settings · Android: tap your name · iPhone: Nearby card | Shown on Nearby and on the page ("Send to *Dad's laptop*") |
+| **Save received files to** | Computer | Default: `Downloads/iDrop` |
+| **Visible to nearby devices** | Computer and Android | Turn off to hide from Nearby (you can still send) |
+| **Sounds** | Computer, Android, and 🔔 on the page | Chime when files arrive, "pop" when sent, low tone on failure |
+| **Make a new link** | Computer | New QR code and link code; old links and bookmarks stop working |
+| **Port** (advanced) | Computer | Default 8765 |
+| **☀ / ☾** | Computer and page | Light or dark mode |
+
+## Privacy and security
+
+iDrop is designed for **home and other trusted Wi‑Fi networks**.
+
+- **Local only.** Files go directly between devices on your network. Nothing is uploaded to the internet, and there are no accounts, ads or tracking.
+- **Nothing arrives without your OK.**
+  - **Nearby** always shows Accept / Decline. An accept creates a one-time key that only works for the files asked about, only for 30 minutes, and only the device that asked can see it.
+  - **The web page** needs the link code. A device that guesses wrong 10 times is blocked for 10 minutes. Spam requests are limited.
+- **Only what you choose is shared.** Phones can only download items you explicitly share. Your folders can't be browsed.
+- **Files are kept safe:**
+  - names are cleaned so files can't escape the save folder;
+  - existing files are never overwritten (`photo (1).jpg`);
+  - files passed on for an iPhone are kept in a temporary folder for 2 hours, visible only to that iPhone.
+- **Not encrypted.** Traffic on your Wi‑Fi isn't encrypted, so someone already on the same network could in principle see files in transit. Avoid public Wi‑Fi, and **don't port-forward iDrop to the internet**.
+
+## Troubleshooting
+
+**The phone can't open the page, or devices don't appear under Nearby**
+- Check that both are on the **same Wi‑Fi**: not mobile data, not a guest network, not a VPN.
+- **Allow iDrop through the firewall:**
+  - **Windows:** *Windows Security → Firewall & network protection → Allow an app* → allow iDrop / Python for **Private** networks. Also make sure your Wi‑Fi is set to **Private**, not Public (Settings → Network → your Wi‑Fi → Network profile).
+  - **macOS:** *System Settings → Network → Firewall → Options* → allow incoming connections for Python / iDrop.
+  - **Linux (ufw):** `sudo ufw allow 8765/tcp && sudo ufw allow 8766/udp`
+- Some routers stop devices from seeing each other ("AP/client isolation"). Turn it off in the router, or use another network.
+- iDrop must be **open**, and on phones the app or page must be on screen.
+
+**"This link no longer works"**
+- The computer made a new link, or its Wi‑Fi address changed. Scan the QR code again.
+- A "DHCP reservation" in your router keeps the computer's address fixed.
+
+**"Blocked for 10 minutes"**
+- That device entered a wrong link code 10 times. Wait, or restart iDrop on the computer.
+
+**"Not running" in the computer window**
+- Another iDrop is already open, or something else uses port 8765. Close it, or change the port in *Settings → Advanced*.
+
+**No sound on the phone**
+- Phones only allow sound after you tap the page once. On iPhone, the ring/silent switch also mutes it. Check the 🔔 button.
+
+**Windows SmartScreen warning** — see [Download](#download).
+
+## Questions and answers
+
+**Is it free?** Yes. It's open source under the MIT license.
+
+**Does it use the internet or a cloud?** No. Everything stays on your Wi‑Fi.
+
+**Is there a size limit?** No practical one; up to 20 GB per file. Big videos are fine.
+
+**Can I send to several people at once?** Yes. Tick several devices under Nearby.
+
+**Does the other person need to install anything?**
+- **iPhones and laptops:** no; a browser is enough.
+- **Android:** a browser works too, but the app adds Nearby and the Share menu.
+
+**Why does an iPhone need a computer for Nearby?** Apple only lets App Store apps announce themselves on the network and receive connections. A web page can't, so the iDrop computer does it on the iPhone's behalf.
+
+**Where do received files go?**
+- **Computer:** `Downloads/iDrop` (change it in Settings)
+- **Android:** `Downloads › iDrop`
+- **iPhone:** Files › Downloads (to save a photo into Photos, open it and tap Share → **Save Image**)
+
+## For developers
+
+```
+idrop_gui.py     the computer app (Tk window)          idrop.py   web server, phone page, link-code API
+nearby.py        Nearby: discovery, ask/accept, send   qr.py      built-in QR code generator
+android/         the Android app (plain Java, no Gradle)
+tests/           49 automated tests                    PROTOCOL.md   how devices talk to each other
+```
+
+- **Requirements:** Python 3.8+ standard library only (plus Tk for the window). There are no third-party packages.
+- **Tests:** `python3 -m unittest discover -s tests -v`. GitHub runs them on Windows, macOS and Linux for every change (Python 3.8 and 3.12). Several tests run the Android app's networking code against the computer version. One loads the real page in headless Chrome.
+- **Windows .exe:** built by [GitHub Actions](.github/workflows/build.yml) with PyInstaller. Each build is started on Windows to check that it really runs, before it's kept.
+- **Android app:** `android/build.sh` builds `iDrop.apk` with the plain Android SDK tools (build-tools 36, platform 36, JDK 11+). The first build creates **your own** signing key (`android/idrop-release.keystore` + `keystore.properties`). Back them up and never publish them.
+- **Terminal version:** `python3 idrop.py --help`. For example, `python3 idrop.py --share report.pdf --name "Office PC"`.
+- **Sounds:** generated from scratch by `tools/make_sounds.py`.
+- **Protocol:** [PROTOCOL.md](PROTOCOL.md). Any app that speaks it can join Nearby.
+
+## License
+
+[MIT](LICENSE): free to use, change and share. iDrop is an independent project and is not affiliated with Apple. AirDrop is a trademark of Apple Inc.

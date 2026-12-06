@@ -1,0 +1,64 @@
+# Runs every test on Windows, macOS and Linux, then builds iDrop.exe on Windows and checks that it starts.
+name: Test and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+          - { os: ubuntu-22.04, python: "3.8" }    # the oldest Python iDrop supports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run all tests
+        run: python -m unittest discover -s tests -v
+
+  windows-exe:
+    name: Build iDrop.exe
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller==6.11.1
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name iDrop --icon idrop.ico
+          --add-data "sounds;sounds" --add-data "icons;icons" --add-data "idrop.png;."
+          --hidden-import nearby --hidden-import qr idrop_gui.py
+      - name: Check that iDrop.exe starts and serves its page
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\iDrop.exe -PassThru
+          $cfg = Join-Path $env:APPDATA 'iDrop\config.json'
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $cfg); $i++) { Start-Sleep -Milliseconds 500 }
+          Start-Sleep -Seconds 3
+          if ($p.HasExited) { throw "iDrop.exe exited with code $($p.ExitCode)" }
+          $token = (Get-Content $cfg -Raw | ConvertFrom-Json).token
+          $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8765/$token"
+          if ($r.StatusCode -ne 200 -or $r.Content -notmatch 'id="nbcard"') { throw "page not served" }
+          $icon = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8765/apple-touch-icon.png"
+          if ($icon.StatusCode -ne 200) { throw "bundled icons missing" }
+          Write-Host "iDrop.exe started and served its page and icons"
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iDrop-windows
+          path: dist/iDrop.exe
