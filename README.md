@@ -28,14 +28,15 @@ AirDrop only works between Apple devices. iDrop works between **Windows, Mac and
 4. [Connect a phone](#connect-a-phone)
 5. [Sending and receiving](#sending-and-receiving)
 6. [Nearby: AirDrop-style sharing between all devices](#nearby-airdrop-style-sharing-between-all-devices)
-7. [The "not private" warning](#the-not-private-warning)
-8. [The Android app](#the-android-app)
-9. [iPhone and iPad](#iphone-and-ipad)
-10. [Settings](#settings)
-11. [Privacy and security](#privacy-and-security)
-12. [Troubleshooting](#troubleshooting)
-13. [Questions and answers](#questions-and-answers)
-14. [For developers](#for-developers)
+7. [Which networks does it work on?](#which-networks-does-it-work-on)
+8. [The "not private" warning](#the-not-private-warning)
+9. [The Android app](#the-android-app)
+10. [iPhone and iPad](#iphone-and-ipad)
+11. [Settings](#settings)
+12. [Privacy and security](#privacy-and-security)
+13. [Troubleshooting](#troubleshooting)
+14. [Questions and answers](#questions-and-answers)
+15. [For developers](#for-developers)
 
 ---
 
@@ -196,6 +197,33 @@ Apple only allows AirDrop-style networking in App Store apps, so iPhones use iDr
 | **Port** (advanced) | Computer | Default 8765 |
 | **☀ / ☾** | Computer and page | Light or dark mode |
 
+## Which networks does it work on?
+
+**Short answer: any network where the devices can reach each other directly. It doesn't work across the internet.** iDrop sends files straight from one device to the other inside the same network; there's no server or cloud in between.
+
+### ✅ Works
+| Network | Notes |
+|---|---|
+| **Home Wi‑Fi** | The usual case. |
+| **A phone's hotspot** | No Wi‑Fi around? Turn on the hotspot on one phone and connect the other devices to it. Everything works, and the files **don't use mobile data**: they travel directly between the devices, not over the internet. |
+| **Cable + Wi‑Fi on the same router** | A computer plugged in with Ethernet and phones on that router's Wi‑Fi can share normally. |
+| **Office, school or hotel Wi‑Fi** | Only if the network lets devices see each other. Many don't (see below). |
+
+### ⚠️ Works partly
+| Network | Notes |
+|---|---|
+| **Some office and school networks** | They block the small "I'm here" signals Nearby uses, so devices don't appear under **Nearby**. The **QR code / link page still works.** |
+
+### ❌ Doesn't work
+| Situation | Why |
+|---|---|
+| **Devices on different networks** | For example, one on mobile data and one at home, or in different houses. iDrop doesn't go over the internet. |
+| **Guest Wi‑Fi and most public Wi‑Fi** (cafés, airports, hotels) | These usually use **"client isolation"**, which deliberately stops devices from seeing each other. Public Wi‑Fi isn't a good place to share files anyway. |
+| **While a VPN is on** | A VPN can send traffic away from your local network. Pause it while using iDrop. |
+
+### Quick test on any network
+**If a phone can open the link under the QR code, iDrop works there.** If it can't, use a phone hotspot instead.
+
 ## The "not private" warning
 
 iDrop's page opens over **https**, so everything between your phone and the computer is encrypted. Browsers only fully trust certificates bought for internet domain names, and a home-network address can't have one. So each computer makes **its own** certificate, and the first visit shows a warning.
@@ -231,7 +259,7 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
 ## Troubleshooting
 
 **The phone can't open the page, or devices don't appear under Nearby**
-- Check that both are on the **same Wi‑Fi**: not mobile data, not a guest network, not a VPN.
+- Check that both are on the **same Wi‑Fi**: not mobile data, not a guest network, not a VPN. See [Which networks does it work on?](#which-networks-does-it-work-on). On networks that don't allow it, use a **phone hotspot**.
 - **Allow iDrop through the firewall:**
   - **Windows:** *Windows Security → Firewall & network protection → Allow an app* → allow iDrop / Python for **Private** networks. Also make sure your Wi‑Fi is set to **Private**, not Public (Settings → Network → your Wi‑Fi → Network profile).
   - **macOS:** *System Settings → Network → Firewall → Options* → allow incoming connections for Python / iDrop.
@@ -265,6 +293,10 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
 **Is it free?** Yes. It's open source under the MIT license.
 
 **Does it use the internet or a cloud?** No. Everything stays on your Wi‑Fi.
+
+**Does it work on any network?** On any network where devices can reach each other: home Wi‑Fi, a phone hotspot (without using mobile data), and many office networks. It doesn't work between different networks, on most guest or public Wi‑Fi, or through a VPN. [Details](#which-networks-does-it-work-on)
+
+**Can I use it with no Wi‑Fi at all?** Yes. Turn on a phone's hotspot and connect the other devices to it.
 
 **Is there a size limit?** No practical one; up to 20 GB per file. Big videos are fine.
 
