@@ -1,6 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Adds iDrop to your desktop's application menu (Linux, any desktop that follows the freedesktop standard).
-set -euo pipefail
+set -eu
 DIR="$(cd "$(dirname "$0")" && pwd)"
 command -v python3 >/dev/null || { echo "Please install python3 first."; exit 1; }
 python3 -c "import tkinter" 2>/dev/null || { echo "Please install Tk for Python:  sudo apt install python3-tk   (Fedora: sudo dnf install python3-tkinter)"; exit 1; }

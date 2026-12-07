@@ -90,14 +90,47 @@ Install Python from [python.org](https://www.python.org/downloads/windows/), tic
 3. Open **Terminal** in that folder and run `bash install-mac.sh`. This creates **iDrop.app** in your Applications folder, so it shows up in Launchpad and Spotlight.
 4. The first time, macOS may ask whether Python may accept incoming connections. Click **Allow**.
 
-### Linux
+### Linux (Ubuntu, Debian, Mint, Kali, Fedora…)
 
-```bash
-sudo apt install python3-tk      # Debian, Ubuntu, Mint, Kali   (Fedora: sudo dnf install python3-tkinter)
-./install.sh                     # adds iDrop to your application menu
-```
+1. **Download the source.** On the GitHub page, click the green **Code** button → **Download ZIP**.
+2. **Unzip it.** Right-click the downloaded zip → **Extract Here**. You get a folder called `idrop-main`.
+3. **Open a terminal in that folder.** Right-click inside the `idrop-main` folder → **Open in Terminal**. Or open a terminal and type:
+   ```bash
+   cd ~/Downloads/idrop-main
+   ```
+4. **Install Python's window toolkit (Tk).** Type your password when asked:
+   ```bash
+   sudo apt update
+   sudo apt install python3 python3-tk
+   ```
+   On Fedora, use `sudo dnf install python3-tkinter` instead.
+5. **Add iDrop to your application menu:**
+   ```bash
+   bash install.sh
+   ```
+   It prints *"iDrop added to your application menu"*.
+6. **Open iDrop** from your application menu (search for "iDrop"). Or start it from the same terminal:
+   ```bash
+   python3 idrop_gui.py
+   ```
+7. **If phones can't connect** and your computer uses the `ufw` firewall, allow iDrop through it:
+   ```bash
+   sudo ufw allow 8765/tcp && sudo ufw allow 8766/udp
+   ```
 
-Or run it directly with `python3 idrop_gui.py`.
+> **Tip:** keep the `idrop-main` folder where it is after installing. The menu entry starts iDrop from that folder, so if you move or delete it, run `bash install.sh` again from the new location.
+
+<details><summary>Problems installing on Linux?</summary>
+
+| What you see | What to do |
+|---|---|
+| `Permission denied` | Run `bash install.sh`, not `./install.sh`. Unzipping can drop the file's "allowed to run" setting. |
+| `No such file or directory` | The terminal isn't in the iDrop folder. `cd` into the folder that contains `install.sh` (step 3). |
+| `Please install Tk for Python` or `No module named 'tkinter'` | Do step 4, then try again. |
+| `Unable to locate package python3-tk` | Run `sudo apt update` first. On Ubuntu, if it still fails: `sudo add-apt-repository universe`, then `sudo apt update` again. |
+| iDrop doesn't appear in the menu | Log out and back in, or start it with `python3 idrop_gui.py`. |
+| Something else | Run `python3 idrop_gui.py` in the terminal and [open an issue](../../issues) with everything it printed. |
+</details>
 
 ## Connect a phone
 
