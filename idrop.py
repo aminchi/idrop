@@ -623,13 +623,17 @@ class Server(ThreadingHTTPServer):
                 wrapped.close()
 
 
+_TLS_LOCK = threading.Lock()
+
+
 def enable_https(server, computer_name=None):
     """Create/renew this computer's certificates and switch `server` to answer https as well as http.
     Returns the authority's certificate path, or None if HTTPS couldn't be set up (http keeps working)."""
     import tlscert
     try:
-        crt, key, ca = tlscert.ensure(os.path.join(config_dir(), "tls"), computer_name or socket.gethostname())
-        server.ssl_ctx = tlscert.server_context(crt, key)
+        with _TLS_LOCK:   # a quick change of network can ask for this twice at once
+            crt, key, ca = tlscert.ensure(os.path.join(config_dir(), "tls"), computer_name or socket.gethostname())
+            server.ssl_ctx = tlscert.server_context(crt, key)
         Handler.ca_path = ca
         return ca
     except (OSError, ValueError, ssl.SSLError) as e:

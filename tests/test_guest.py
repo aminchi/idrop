@@ -102,7 +102,10 @@ class GuestTest(unittest.TestCase):
 
     def guest_peer(self, name="Sam's iPhone"):
         """The iPhone as the other device sees it on Nearby."""
-        return self.wait(lambda: next((d for d in self.D.beacon.devices() if d["name"] == name), None))
+        # Both computers live in this one process and share its guest list, so skip the device's "own" guests:
+        # only the entry that arrived by beacon is what a separate device would see.
+        return self.wait(lambda: next((d for d in self.D.beacon.devices()
+                                       if d["name"] == name and "guest" not in d), None))
 
     def make(self, name, size):
         p = os.path.join(self.tmp, name)

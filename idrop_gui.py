@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idrop  # noqa: E402
 import nearby  # noqa: E402
 import qr     # noqa: E402
+import winfirewall  # noqa: E402
 
 CONF_DIR = idrop.config_dir()
 CONF = os.path.join(CONF_DIR, "config.json")
@@ -140,6 +141,15 @@ class App:
                                justify="left", width=1, wraplength=self.px(390))  # width=1: long messages wrap, never widen the window
         self.status.pack(side="left", padx=6, fill="x", expand=True)
 
+        # Windows only: shown while Windows Firewall keeps other devices out
+        self.fw_row = tk.Frame(root, bg=C["card"])
+        self.fw_btn = ttk.Button(self.fw_row, text="Fix", style="Big.TButton", width=5, command=self.fix_firewall)
+        self.fw_btn.pack(side="right", padx=(8, 12), pady=10)
+        self.fw_text = tk.Label(self.fw_row, text="", bg=C["card"], fg=C["fg"], font=(FONT, 10), anchor="w",
+                                justify="left", width=1, wraplength=self.px(300))
+        self.fw_text.pack(side="left", padx=(12, 0), pady=10, fill="x", expand=True)
+        self.fw_state, self.fw_busy, self._fw_job, self.srow = None, False, None, srow
+
         # Step 1: connect
         card = tk.Frame(root, bg=C["card"])
         card.pack(fill="x", pady=g(14), **px)
@@ -223,6 +233,7 @@ class App:
         idrop.Handler.on_event = self.events.put  # server threads -> queue -> Tk thread
         root.protocol("WM_DELETE_WINDOW", self.quit)
         self.root.after(200, self.poll)
+        self.root.after(3000, self.watch_network)
         self.start()
 
     # ---------- theme ----------
@@ -343,7 +354,10 @@ class App:
         self._flash_job = self.root.after(3000 if ok else 10000, self.set_status)
 
     def set_status(self):
-        if self.srv:
+        if self.srv and self.fw_state in ("blocked", "public"):
+            self.dot.config(fg=C["bad"])
+            self.status.config(text="Other devices can't connect yet", fg=C["bad"])
+        elif self.srv:
             self.dot.config(fg=C["ok"])
             self.status.config(text="Ready", fg=C["fg"])
         else:
@@ -384,15 +398,67 @@ class App:
             except OSError:
                 self.beacon = None   # e.g. the network blocks broadcasts: links still work
         idrop.Handler.beacon = self.beacon
-        if self.srv is not None:   # https: certificates are made (first run, ~1 s) or checked in the background
-            srv = self.srv
-            threading.Thread(target=lambda: self.events.put({"type": "tls", "ok": bool(idrop.enable_https(srv)),
-                                                             "srv": srv}), daemon=True).start()
+        self.shown_ip = idrop.lan_ip()
+        self.prepare_https()
+        self.check_firewall()
         self.show_peers([])
         self.draw_qr(self.page_url())
         self.link.set(self.page_url())
         self.seen_as.config(text=f"Same Wi-Fi needed \u00b7 phones see this computer as \u201c{idrop.Handler.name}\u201d")
         self.set_status()
+
+    def prepare_https(self):
+        """Make (first run, ~1 s) or check the certificates in the background; a "tls" event says when it's done."""
+        srv = self.srv
+        if srv is not None:
+            threading.Thread(target=lambda: self.events.put({"type": "tls", "ok": bool(idrop.enable_https(srv)),
+                                                             "srv": srv}), daemon=True).start()
+
+    def watch_network(self):
+        """The computer joined another Wi-Fi (or got a new address): show a QR code and link that work there."""
+        ip = idrop.lan_ip()
+        if ip != self.shown_ip:
+            self.shown_ip = ip
+            self.draw_qr(self.page_url())
+            self.link.set(self.page_url())
+            self.prepare_https()   # the certificate has to name the new address
+            self.check_firewall()  # another network can have other rules
+        self.root.after(3000, self.watch_network)
+
+    # ---------- Windows Firewall ----------
+    def check_firewall(self):
+        """Look in the background (it takes a second or two); a "firewall" event brings the answer."""
+        if not idrop.WINDOWS or self.srv is None or self.fw_busy:
+            return
+        self.fw_busy = True
+        port = int(self.conf["port"])
+        threading.Thread(target=lambda: self.events.put({"type": "firewall", "port": port,
+                                                         "state": winfirewall.check(port)}),
+                         daemon=True).start()
+
+    def show_firewall(self, state, port):
+        self.fw_busy = False
+        if self._fw_job:
+            self.root.after_cancel(self._fw_job)
+            self._fw_job = None
+        if port != int(self.conf["port"]):   # changed in Settings meanwhile
+            return self.check_firewall()
+        self.fw_state = state
+        if state in ("blocked", "public"):
+            self.fw_text.config(text="Windows Firewall is blocking iDrop: phones can't connect and Nearby stays empty."
+                                if state == "blocked" else
+                                "Windows treats this Wi-Fi as a public network, so other devices can't reach iDrop.")
+            self.fw_row.pack(fill="x", padx=18, pady=(self.gap(10), 0), after=self.srow)
+            self._fw_job = self.root.after(10000, self.check_firewall)   # it may be fixed here or in Windows' own settings
+        else:
+            self.fw_row.pack_forget()
+        self.set_status()
+
+    def fix_firewall(self):
+        self.fw_btn.state(["disabled"])
+        port = int(self.conf["port"])
+        threading.Thread(target=lambda: self.events.put({"type": "firewall_fix", "started": winfirewall.fix(port)}),
+                         daemon=True).start()   # waits for the user's answer to Windows' question
 
     def stop(self):
         if self.beacon:
@@ -417,6 +483,13 @@ class App:
             if ev["ok"] and ev["srv"] is self.srv:   # now the QR code and link use https
                 self.draw_qr(self.page_url())
                 self.link.set(self.page_url())
+            return
+        if t == "firewall":
+            return self.show_firewall(ev["state"], ev["port"])
+        if t == "firewall_fix":
+            self.fw_btn.state(["!disabled"])
+            if not ev["started"]:
+                self.flash("Nothing was changed. Press Fix and choose Yes when Windows asks.", ok=False)
             return
         if t == "peers":
             return self.show_peers(ev["devices"])
