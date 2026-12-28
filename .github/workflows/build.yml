@@ -44,6 +44,7 @@ jobs:
         run: >
           pyinstaller --noconfirm --onefile --windowed --name iDrop --icon idrop.ico
           --add-data "sounds;sounds" --add-data "icons;icons" --add-data "idrop.png;."
+          --add-data "fix-windows-firewall.bat;."
           --hidden-import nearby --hidden-import qr --hidden-import tlscert idrop_gui.py
       - name: Check that iDrop.exe starts and serves its page
         shell: pwsh
@@ -68,6 +69,10 @@ jobs:
           if (-not (Test-Path (Join-Path $env:APPDATA 'iDrop\tls\idrop-ca.crt'))) { throw "certificate not created" }
           Write-Host "iDrop.exe started and served its page and icons, over http and https"
           Stop-Process -Id $p.Id -Force
+      - name: Check that the firewall warning and its fix agree with the real Windows Firewall
+        shell: pwsh
+        timeout-minutes: 5
+        run: python tests/windows_firewall_check.py
       - uses: actions/upload-artifact@v4
         with:
           name: iDrop-windows

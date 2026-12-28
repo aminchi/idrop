@@ -73,7 +73,7 @@ The computer is the "home base": it shows a QR code for phones, receives files, 
 
 1. Download **`iDrop.exe`** and put it somewhere handy, e.g. your Desktop or Documents.
 2. Double-click it.
-3. Windows asks whether iDrop may use the network. Tick **Private networks** and click **Allow**. Without this, phones can't connect.
+3. Windows asks whether iDrop may use the network. Tick **Private networks** and click **Allow**. Without this, phones can't connect. Missed it? iDrop shows a warning with a **Fix** button.
 4. Optional: right-click `iDrop.exe` → **Pin to Start** or **Pin to taskbar**.
 
 To offer the Android app to people who visit your page, put **`iDrop.apk` in the same folder** as `iDrop.exe`.
@@ -294,7 +294,7 @@ iDrop is designed for **home and other trusted Wi‑Fi networks**.
 **The phone can't open the page, or devices don't appear under Nearby**
 - Check that both are on the **same Wi‑Fi**: not mobile data, not a guest network, not a VPN. See [Which networks does it work on?](#which-networks-does-it-work-on). On networks that don't allow it, use a **phone hotspot**.
 - **Allow iDrop through the firewall:**
-  - **Windows:** *Windows Security → Firewall & network protection → Allow an app* → allow iDrop / Python for **Private** networks. Also make sure your Wi‑Fi is set to **Private**, not Public (Settings → Network → your Wi‑Fi → Network profile).
+  - **Windows:** if iDrop shows **“Windows Firewall is blocking iDrop”**, press **Fix** and choose **Yes**. On version 2.3 or older, open iDrop and double-click [`fix-windows-firewall.bat`](fix-windows-firewall.bat). By hand: *Windows Security → Firewall & network protection → Allow an app* → allow iDrop / Python for **Private** networks. Also make sure your Wi‑Fi is set to **Private**, not Public (Settings → Network → your Wi‑Fi → Network profile).
   - **macOS:** *System Settings → Network → Firewall → Options* → allow incoming connections for Python / iDrop.
   - **Linux (ufw):** `sudo ufw allow 8765/tcp && sudo ufw allow 8766/udp`
 - Some routers stop devices from seeing each other ("AP/client isolation"). Turn it off in the router, or use another network.
